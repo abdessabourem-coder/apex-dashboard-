@@ -1,0 +1,2168 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>APEX — Standalone Dashboard Portal</title>
+  <style>
+    /* =====================================================================
+       APEX THEME & STANDALONE CSS (ZERO EXTERNAL DEPENDENCIES)
+       ===================================================================== */
+    :root {
+      --apex-bright: #00e676;
+      --apex-green: #00b248;
+      --apex-deep: #042414;
+      --bg-main: #060a08;
+      --bg-panel: #0c1410;
+      --bg-card: #111c16;
+      --bg-input: #070d0a;
+      --text-main: #e8fff2;
+      --text-muted: #8fb39e;
+      --border-dim: rgba(0, 230, 118, 0.22);
+      --border-strong: rgba(0, 230, 118, 0.55);
+      --gold: #ffc107;
+      --danger: #ff4d6d;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      min-height: 100%;
+      background-color: var(--bg-main);
+      background-image:
+        radial-gradient(circle at 50% 0%, rgba(0, 230, 118, 0.14), transparent 55%),
+        linear-gradient(to right, rgba(0, 230, 118, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(0, 230, 118, 0.04) 1px, transparent 1px);
+      background-size: 100% 100%, 28px 28px, 28px 28px;
+      color: var(--text-main);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, Cantarell, sans-serif;
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    button, input, textarea, select {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    /* =====================================================================
+       LOGIN GATE OVERLAY
+       ===================================================================== */
+    .login-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: rgba(6, 10, 8, 0.96);
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--bg-panel);
+      border: 2px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 28px 24px;
+      box-shadow: 0 0 36px rgba(0, 230, 118, 0.2);
+    }
+
+    .login-header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .login-logo-box {
+      width: 64px;
+      height: 64px;
+      margin: 0 auto 12px;
+      border-radius: 16px;
+      background: var(--apex-deep);
+      border: 2px solid var(--apex-bright);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 20px rgba(0, 230, 118, 0.3);
+    }
+
+    .login-title {
+      font-size: 1.5rem;
+      font-weight: 900;
+      letter-spacing: 0.16em;
+      color: var(--apex-bright);
+      text-transform: uppercase;
+    }
+
+    .login-subtitle {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .field-group {
+      margin-bottom: 14px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--apex-bright);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .text-input, .textarea-input {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1.5px solid var(--border-dim);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 0.92rem;
+      color: var(--text-main);
+      transition: border-color 0.2s ease;
+    }
+
+    .text-input:focus, .textarea-input:focus {
+      outline: none;
+      border-color: var(--apex-bright);
+    }
+
+    .textarea-input {
+      resize: vertical;
+      min-height: 90px;
+    }
+
+    .btn-icon-toggle {
+      padding: 0 12px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border-dim);
+      background: var(--bg-card);
+      color: var(--text-main);
+      font-size: 0.82rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .btn-icon-toggle:hover {
+      border-color: var(--apex-bright);
+      color: var(--apex-bright);
+    }
+
+    .error-banner {
+      background: rgba(255, 77, 109, 0.14);
+      border: 1.5px solid rgba(255, 77, 109, 0.55);
+      color: #ff9eb0;
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 12px 16px;
+      border: none;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, var(--apex-bright), var(--apex-green));
+      color: #04130b;
+      font-size: 0.9rem;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      transition: filter 0.2s ease, transform 0.15s ease;
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+    }
+
+    .login-tools {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-dim);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .login-tools-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .btn-secondary {
+      padding: 7px 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-dim);
+      background: var(--bg-card);
+      color: var(--apex-bright);
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--apex-bright);
+      background: var(--apex-deep);
+    }
+
+    .btn-danger-subtle {
+      padding: 7px 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(255, 77, 109, 0.4);
+      background: rgba(255, 77, 109, 0.1);
+      color: #ff9eb0;
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+
+    .btn-danger-subtle:hover {
+      background: rgba(255, 77, 109, 0.22);
+    }
+
+    /* =====================================================================
+       TOP HEADER BAR
+       ===================================================================== */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(6, 10, 8, 0.94);
+      border-bottom: 1.5px solid var(--border-dim);
+      padding: 10px 16px;
+    }
+
+    .topbar-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand-home {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: transparent;
+      border: none;
+      text-align: left;
+    }
+
+    .brand-logo-frame {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      border: 2px solid var(--apex-bright);
+      background: var(--apex-deep);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      box-shadow: 0 0 14px rgba(0, 230, 118, 0.25);
+    }
+
+    .brand-logo-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .brand-name {
+      font-size: 1.25rem;
+      font-weight: 900;
+      letter-spacing: 0.16em;
+      color: var(--apex-bright);
+    }
+
+    .brand-sub {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .role-badge {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      border: 1.5px solid var(--border-strong);
+      background: var(--apex-deep);
+      color: var(--apex-bright);
+    }
+
+    .role-badge.admin {
+      border-color: var(--gold);
+      background: rgba(255, 193, 7, 0.14);
+      color: var(--gold);
+    }
+
+    .btn-lock {
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid rgba(255, 77, 109, 0.5);
+      background: rgba(255, 77, 109, 0.14);
+      color: #ff9eb0;
+      font-size: 0.8rem;
+      font-weight: 800;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .btn-lock:hover {
+      background: var(--danger);
+      color: #ffffff;
+    }
+
+    /* =====================================================================
+       DASHBOARD 3-COLUMN LAYOUT
+       ===================================================================== */
+    .main-container {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 20px 16px 40px;
+    }
+
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: 280px minmax(0, 1fr) 290px;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 1024px) {
+      .dashboard-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: var(--bg-panel);
+      border: 1.5px solid var(--border-dim);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: 0 0 24px rgba(0, 0, 0, 0.35);
+    }
+
+    .panel-title {
+      font-size: 0.92rem;
+      font-weight: 900;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--apex-bright);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--border-dim);
+    }
+
+    /* =====================================================================
+       LEFT SIDEBAR: 4 INITIAL / 50 EXPANDABLE MEMBERS
+       ===================================================================== */
+    .members-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .member-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-dim);
+      border-radius: var(--radius-md);
+      padding: 10px;
+    }
+
+    .member-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .member-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .member-avatar {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--apex-deep);
+      border: 1px solid var(--border-strong);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      font-weight: 800;
+      color: var(--apex-bright);
+      flex-shrink: 0;
+    }
+
+    .member-num {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .member-status-text {
+      font-size: 0.74rem;
+      font-weight: 700;
+    }
+
+    .member-status-text.online {
+      color: var(--apex-bright);
+    }
+
+    .member-status-text.offline {
+      color: var(--text-muted);
+    }
+
+    .status-square {
+      width: 34px;
+      height: 34px;
+      border-radius: var(--radius-sm);
+      border: 2px solid var(--border-dim);
+      background: var(--bg-input);
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .status-square.is-online {
+      border-color: var(--apex-bright);
+      background: rgba(0, 230, 118, 0.18);
+      color: var(--apex-bright);
+    }
+
+    .status-square.editable:hover {
+      transform: scale(1.06);
+    }
+
+    .status-square:not(.editable) {
+      cursor: default;
+    }
+
+    .member-name-input {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border-dim);
+      border-radius: var(--radius-sm);
+      padding: 6px 9px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .member-name-input:focus {
+      outline: none;
+      border-color: var(--apex-bright);
+    }
+
+    .member-name-input[readonly] {
+      opacity: 0.9;
+      cursor: default;
+      background: rgba(7, 13, 10, 0.6);
+    }
+
+    .triangle-toggle-wrap {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-dim);
+    }
+
+    .triangle-btn {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-dim);
+      background: var(--bg-card);
+      color: var(--apex-bright);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+    }
+
+    .triangle-btn:hover {
+      border-color: var(--apex-bright);
+      background: var(--apex-deep);
+    }
+
+    .triangle-glyph {
+      display: inline-block;
+      font-size: 0.9rem;
+      transition: transform 0.25s ease;
+    }
+
+    .triangle-glyph.rotated {
+      transform: rotate(180deg);
+    }
+
+    /* =====================================================================
+       CENTER AREA: 5 MAIN CARDS
+       ===================================================================== */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    @media (max-width: 600px) {
+      .cards-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .module-card {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-dim);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 128px;
+      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .module-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--apex-bright);
+      box-shadow: 0 8px 22px rgba(0, 230, 118, 0.15);
+    }
+
+    .module-card.span-two {
+      grid-column: 1 / -1;
+    }
+
+    .module-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .module-badge {
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--apex-deep);
+      border: 1px solid var(--border-dim);
+      color: var(--apex-bright);
+    }
+
+    .module-card-title {
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .module-card-desc {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    /* =====================================================================
+       RIGHT SIDEBAR: APEX HISTORY + BOSS (CONAN SILHOUETTE + CROWN)
+       ===================================================================== */
+    .right-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .btn-pencil {
+      padding: 5px 9px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--apex-deep);
+      color: var(--apex-bright);
+      font-size: 0.85rem;
+      font-weight: 800;
+    }
+
+    .btn-pencil:hover {
+      background: var(--apex-bright);
+      color: #04130b;
+    }
+
+    .history-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-dim);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      font-size: 0.83rem;
+      color: var(--text-main);
+      white-space: pre-line;
+      max-height: 210px;
+      overflow-y: auto;
+    }
+
+    .boss-card-btn {
+      width: 100%;
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-dim);
+      border-radius: var(--radius-md);
+      padding: 18px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .boss-card-btn:hover {
+      border-color: var(--gold);
+      transform: translateY(-2px);
+    }
+
+    .boss-label {
+      margin-top: 4px;
+      padding: 4px 16px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid rgba(255, 193, 7, 0.55);
+      background: rgba(255, 193, 7, 0.12);
+      color: var(--gold);
+      font-size: 1rem;
+      font-weight: 900;
+      letter-spacing: 0.18em;
+    }
+
+    .boss-hint {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    /* =====================================================================
+       FOCUSED FULL-SCREEN SECTION VIEW
+       ===================================================================== */
+    .focused-view {
+      background: var(--bg-panel);
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: 0 0 30px rgba(0, 230, 118, 0.14);
+    }
+
+    .focused-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--border-dim);
+    }
+
+    .btn-back {
+      padding: 9px 16px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--apex-bright);
+      background: var(--apex-deep);
+      color: var(--apex-bright);
+      font-size: 0.86rem;
+      font-weight: 800;
+    }
+
+    .btn-back:hover {
+      background: var(--apex-bright);
+      color: #04130b;
+    }
+
+    .section-two-col {
+      display: grid;
+      grid-template-columns: 340px minmax(0, 1fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      .section-two-col {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .sub-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-dim);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .item-row {
+      background: var(--bg-card);
+      border: 1px solid var(--border-dim);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      margin-bottom: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .item-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* =====================================================================
+       RATE SECTION: 200 MEMBERS & 10 INTERACTIVE STARS
+       ===================================================================== */
+    .rate-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .rate-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 12px;
+    }
+
+    .rate-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-dim);
+      border-radius: var(--radius-md);
+      padding: 12px;
+    }
+
+    .rate-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .rate-member-name {
+      font-weight: 700;
+      font-size: 0.9rem;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .rate-score-pill {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--gold);
+      background: var(--bg-input);
+      border: 1px solid rgba(255, 193, 7, 0.35);
+      border-radius: 6px;
+      padding: 2px 8px;
+      flex-shrink: 0;
+    }
+
+    .stars-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 2px;
+      background: var(--bg-input);
+      border-radius: var(--radius-sm);
+      padding: 6px 8px;
+    }
+
+    .star-btn {
+      background: transparent;
+      border: none;
+      font-size: 1.05rem;
+      line-height: 1;
+      padding: 2px;
+      color: #4b5d53;
+      transition: transform 0.12s ease, color 0.12s ease;
+    }
+
+    .star-btn.filled {
+      color: var(--gold);
+    }
+
+    .star-btn.interactive:hover {
+      transform: scale(1.2);
+      color: var(--gold);
+    }
+
+    .star-btn:not(.interactive) {
+      cursor: default;
+    }
+
+    /* =====================================================================
+       MODAL & TOAST
+       ===================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: rgba(0, 0, 0, 0.82);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-panel {
+      width: 100%;
+      max-width: 680px;
+      max-height: 86vh;
+      overflow-y: auto;
+      background: var(--bg-panel);
+      border: 2px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+    }
+
+    .modal-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border-dim);
+    }
+
+    .modal-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--apex-bright);
+    }
+
+    .modal-body-text {
+      white-space: pre-line;
+      font-size: 0.92rem;
+      color: var(--text-main);
+    }
+
+    .toast-box {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      z-index: 120;
+      background: var(--apex-deep);
+      border: 1.5px solid var(--apex-bright);
+      color: var(--apex-bright);
+      padding: 10px 16px;
+      border-radius: var(--radius-md);
+      font-size: 0.84rem;
+      font-weight: 700;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- =====================================================================
+       FULL-SCREEN LOGIN GATE
+       ===================================================================== -->
+  <div id="loginGate" class="login-overlay" role="dialog" aria-modal="true" aria-labelledby="loginHeading">
+    <div class="login-card">
+      <div class="login-header">
+        <div class="login-logo-box" aria-hidden="true">
+          <svg width="40" height="40" viewBox="0 0 64 64" fill="none">
+            <polygon points="32,5 58,55 45,55 32,29 19,55 6,55" fill="#00e676" stroke="#00b248" stroke-width="2" />
+            <polygon points="32,35 40,51 24,51" fill="#042414" />
+          </svg>
+        </div>
+        <h1 id="loginHeading" class="login-title">APEX</h1>
+        <p class="login-subtitle">Entrez votre code d'accès Member ou Admin</p>
+      </div>
+
+      <form id="loginForm" onsubmit="handleLoginSubmit(event)">
+        <div class="field-group">
+          <label for="accessCodeInput" class="field-label">Code d'accès</label>
+          <div class="input-row">
+            <input
+              type="password"
+              id="accessCodeInput"
+              class="text-input"
+              placeholder="Saisir le code..."
+              autocomplete="off"
+              onkeydown="handleLoginKeydown(event)"
+            />
+            <button type="button" id="toggleMaskBtn" class="btn-icon-toggle" onclick="togglePasswordMask()">
+              Afficher
+            </button>
+          </div>
+        </div>
+
+        <div id="loginErrorBox" class="error-banner hidden" role="alert"></div>
+
+        <button type="submit" class="btn-primary">Entrer dans APEX</button>
+      </form>
+
+      <div class="login-tools">
+        <div>
+          Format valide : codes sensibles à la casse (ex. <code style="color:#00e676;">Apex_V3</code> pour Member).
+        </div>
+        <div class="login-tools-row">
+          <button type="button" class="btn-secondary" onclick="quickFillMemberCode()">
+            Remplir code Member (Apex_V3)
+          </button>
+          <button type="button" class="btn-danger-subtle" onclick="resetLocalStorageState()">
+            Réinitialiser stockage local
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       TOAST BANNER
+       ===================================================================== -->
+  <div id="toastBox" class="toast-box hidden" role="status"></div>
+
+  <!-- =====================================================================
+       TOP HEADER BAR
+       ===================================================================== -->
+  <header id="appHeader" class="topbar hidden">
+    <div class="topbar-inner">
+      <div class="brand-group">
+        <button type="button" class="brand-home" onclick="returnToDashboard()" title="Accueil APEX">
+          <div class="brand-logo-frame">
+            <img id="customLogoImg" src="" alt="Logo APEX" class="hidden" onerror="handleLogoError()" />
+            <svg id="defaultLogoSvg" width="30" height="30" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+              <polygon points="32,5 58,55 45,55 32,29 19,55 6,55" fill="#00e676" stroke="#00b248" stroke-width="2" />
+              <polygon points="32,35 40,51 24,51" fill="#042414" />
+            </svg>
+          </div>
+          <div>
+            <div class="brand-name">APEX</div>
+            <div class="brand-sub">50 Roster • 5 Modules • 200 Rate</div>
+          </div>
+        </button>
+
+        <!-- Admin-only custom logo upload & reset -->
+        <div id="adminLogoControls" class="admin-only hidden" style="display:flex; gap:6px; align-items:center;">
+          <label class="btn-secondary" title="Importer un logo personnalisé">
+            Logo Image
+            <input type="file" id="logoFileInput" accept="image/*" class="hidden" onchange="handleLogoFileChange(event)" />
+          </label>
+          <button type="button" class="btn-secondary" onclick="resetCustomLogo()" title="Réinitialiser le logo">
+            Reset Logo
+          </button>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <span id="currentRoleBadge" class="role-badge">MEMBER</span>
+        <button type="button" class="btn-lock" onclick="lockToLoginGate()">Lock</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- =====================================================================
+       MAIN APPLICATION CONTENT
+       ===================================================================== -->
+  <main id="appMain" class="main-container hidden">
+
+    <!-- 3-COLUMN DASHBOARD VIEW -->
+    <div id="dashboardView" class="dashboard-grid">
+
+      <!-- LEFT SIDEBAR: MEMBERS (4 initially, expandable to 50 via ▼) -->
+      <aside class="panel" aria-label="Liste des membres">
+        <div class="panel-title">
+          <span>Members</span>
+          <span id="onlineSummaryBadge" class="module-badge">0/50 Online</span>
+        </div>
+
+        <div id="membersListContainer" class="members-list"></div>
+
+        <div class="triangle-toggle-wrap">
+          <button type="button" class="triangle-btn" onclick="toggleMembersExpanded()" aria-expanded="false" id="membersExpandBtn">
+            <span id="membersExpandText">Voir les 50 Members</span>
+            <span id="membersTriangleGlyph" class="triangle-glyph">▼</span>
+          </button>
+        </div>
+      </aside>
+
+      <!-- CENTER AREA: 5 MAIN CARDS -->
+      <section class="panel" aria-label="Sections principales">
+        <div class="panel-title">
+          <span>Dashboard Modules</span>
+          <span class="module-badge">5 Sections</span>
+        </div>
+
+        <div class="cards-grid">
+          <button type="button" class="module-card" onclick="openFocusedSection('resumes')">
+            <div class="module-card-top">
+              <span class="module-badge">PDF &amp; Notes</span>
+              <span id="badgeCountResumes" class="module-badge">0</span>
+            </div>
+            <div>
+              <div class="module-card-title">Les Résumés</div>
+              <div class="module-card-desc">Importer/prévisualiser des PDF et consulter les résumés</div>
+            </div>
+          </button>
+
+          <button type="button" class="module-card" onclick="openFocusedSection('chapitres')">
+            <div class="module-card-top">
+              <span class="module-badge">Chapitres</span>
+              <span id="badgeCountChapitres" class="module-badge">0</span>
+            </div>
+            <div>
+              <div class="module-card-title">Les Chapitres</div>
+              <div class="module-card-desc">Liste des chapitres et contenu détaillé</div>
+            </div>
+          </button>
+
+          <button type="button" class="module-card" onclick="openFocusedSection('rate')">
+            <div class="module-card-top">
+              <span class="module-badge" style="color:#ffc107; border-color:rgba(255,193,7,0.4);">1 - 10 ★</span>
+              <span class="module-badge">200 Members</span>
+            </div>
+            <div>
+              <div class="module-card-title">Rate</div>
+              <div class="module-card-desc">Évaluation sur 10 étoiles pour 200 membres</div>
+            </div>
+          </button>
+
+          <button type="button" class="module-card" onclick="openFocusedSection('version')">
+            <div class="module-card-top">
+              <span class="module-badge">Versions</span>
+              <span id="badgeCountVersion" class="module-badge">0</span>
+            </div>
+            <div>
+              <div class="module-card-title">Niveau de Version</div>
+              <div class="module-card-desc">Niveaux de version et notes de mise à jour</div>
+            </div>
+          </button>
+
+          <button type="button" class="module-card span-two" onclick="openFocusedSection('idees')">
+            <div class="module-card-top">
+              <span class="module-badge">Team Ideas</span>
+              <span id="badgeCountIdees" class="module-badge">0</span>
+            </div>
+            <div>
+              <div class="module-card-title">Idées</div>
+              <div class="module-card-desc">Consulter les idées de la team et en ajouter de nouvelles</div>
+            </div>
+          </button>
+        </div>
+      </section>
+
+      <!-- RIGHT SIDEBAR: APEX HISTORY + BOSS (CONAN SILHOUETTE + CROWN) -->
+      <aside class="right-stack" aria-label="Histoire APEX et Boss">
+        <div class="panel">
+          <div class="panel-title">
+            <span>APEX HISTORY</span>
+            <button
+              type="button"
+              class="btn-pencil admin-only hidden"
+              onclick="openStoryEditor('apexHistory')"
+              title="Modifier APEX HISTORY">
+              ✎
+            </button>
+          </div>
+          <div id="apexHistoryPreview" class="history-box" onclick="openStoryViewer('apexHistory')" style="cursor:pointer;" title="Cliquer pour lire en grand"></div>
+        </div>
+
+        <div class="panel">
+          <button type="button" class="boss-card-btn" onclick="openStoryViewer('bossStory')">
+            <!-- Crown above Detective Conan black silhouette figure -->
+            <svg width="42" height="28" viewBox="0 0 64 42" fill="#ffc107" aria-hidden="true">
+              <path d="M4 34L8 11L21 22L32 5L43 22L56 11L60 34H4ZM6 37H58V41H6V37Z" />
+            </svg>
+            <!-- Detective Conan style black silhouette figure -->
+            <svg width="92" height="106" viewBox="0 0 120 136" fill="none" aria-hidden="true">
+              <circle cx="60" cy="34" r="21" fill="#030504" stroke="#00e676" stroke-opacity="0.5" stroke-width="1.5" />
+              <ellipse cx="52" cy="33" rx="4.5" ry="2.4" fill="#e8fff2" />
+              <ellipse cx="68" cy="33" rx="4.5" ry="2.4" fill="#e8fff2" />
+              <circle cx="52" cy="33" r="1.2" fill="#030504" />
+              <circle cx="68" cy="33" r="1.2" fill="#030504" />
+              <path d="M51 43 Q60 49 69 43" stroke="#e8fff2" stroke-width="2" stroke-linecap="round" />
+              <path d="M24 128 C24 80, 38 62, 60 62 C82 62, 96 80, 96 128 Z" fill="#030504" stroke="#00e676" stroke-opacity="0.5" stroke-width="1.5" />
+            </svg>
+            <span class="boss-label">BOSS</span>
+            <span class="boss-hint">Comment le Boss est choisi</span>
+          </button>
+        </div>
+      </aside>
+    </div>
+
+    <!-- FOCUSED FULL-SCREEN SECTION VIEW (HIDES LEFT & RIGHT SIDEBARS) -->
+    <section id="focusedSectionView" class="focused-view hidden" aria-live="polite">
+      <div class="focused-header">
+        <button type="button" class="btn-back" onclick="returnToDashboard()">
+          ← الرجوع للرئيسية
+        </button>
+        <div>
+          <h2 id="focusedSectionTitle" style="font-size:1.25rem; font-weight:900; color:#00e676;"></h2>
+          <p id="focusedSectionSub" style="font-size:0.8rem; color:#8fb39e;"></p>
+        </div>
+      </div>
+      <div id="focusedSectionBody"></div>
+    </section>
+  </main>
+
+  <!-- =====================================================================
+       MODAL FOR VIEWING / EDITING STORIES & PDF PREVIEWS
+       ===================================================================== -->
+  <div id="genericModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalHeading">
+    <div class="modal-panel">
+      <div class="modal-top">
+        <h3 id="modalHeading" class="modal-title"></h3>
+        <div style="display:flex; gap:8px;">
+          <button type="button" id="modalEditTrigger" class="btn-secondary admin-only hidden">✎ Modifier</button>
+          <button type="button" class="btn-secondary" onclick="closeGenericModal()">Fermer</button>
+        </div>
+      </div>
+      <div id="modalContentArea"></div>
+    </div>
+  </div>
+
+  <script>
+    /* =====================================================================
+       CONFIGURATION & EXACT CASE-SENSITIVE CODES
+       ===================================================================== */
+    const STORAGE_KEY = "APEX_STANDALONE_PORTAL_DATA_V1";
+    const MEMBER_CODE = "Apex_V3";
+    const ADMIN_CODE  = "Froddo_apex1107";
+
+    let currentRole = null; // null | "MEMBER" | "ADMIN"
+    let membersExpanded = false;
+    let activeSectionKey = null;
+    let rateFilterText = "";
+    let rateShownLimit = 50;
+
+    function isAdminRole() {
+      return currentRole === "ADMIN";
+    }
+
+    function createDefaultData() {
+      const members = [];
+      for (let i = 1; i <= 200; i++) {
+        members.push({
+          id: i,
+          name: `Member ${i}`,
+          online: i <= 2,
+          stars: 0
+        });
+      }
+
+      return {
+        customLogoDataUrl: "",
+        apexHistory:
+`Bienvenue sur le portail APEX.
+
+Ici se trouve l'histoire de l'équipe APEX : notre vision, notre unité et l'évolution du projet.
+
+En mode ADMIN, cliquez sur le bouton crayon (✎) pour écrire ou modifier cette histoire.`,
+        bossStory:
+`Comment le Boss de la team APEX est choisi :
+
+1. Leadership & esprit d'équipe : le Boss rassemble les membres, maintient la cohésion et guide la team.
+2. Engagement & sérieux : la régularité et l'implication dans les chapitres, résumés et versions sont essentielles.
+3. Confiance collective : le Boss est choisi pour représenter APEX et mener le collectif vers ses objectifs.`,
+        resumes: [
+          {
+            id: "res-default-1",
+            title: "Résumé #1 — Présentation APEX",
+            note: "Aperçu général du fonctionnement et des objectifs de la team.",
+            pdfDataUrl: "",
+            pdfFileName: "",
+            date: "2026-12-01"
+          }
+        ],
+        chapitres: [
+          {
+            id: "chap-default-1",
+            title: "Chapitre 1 — Les Origines",
+            content: "Premier chapitre de la série APEX. Ajoutez ou modifiez les chapitres depuis la vue dédiée.",
+            date: "2026-12-01"
+          }
+        ],
+        versions: [
+          {
+            id: "ver-default-1",
+            level: "Version 1.0",
+            notes: "Version initiale du portail APEX avec 50 membres, 5 sections et notation sur 200 membres.",
+            date: "2026-12-01"
+          }
+        ],
+        idees: [
+          {
+            id: "idea-default-1",
+            title: "Défis mensuels entre membres",
+            author: "APEX Team",
+            description: "Organiser un défi chaque mois pour récompenser l'activité et la créativité.",
+            date: "2026-12-01"
+          }
+        ]
+      };
+    }
+
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return createDefaultData();
+        const parsed = JSON.parse(raw);
+        const fallback = createDefaultData();
+
+        const rawMembers = Array.isArray(parsed.members) ? parsed.members : [];
+        const normalizedMembers = [];
+        for (let i = 1; i <= 200; i++) {
+          const found = rawMembers.find(m => m && Number(m.id) === i);
+          normalizedMembers.push({
+            id: i,
+            name: found && typeof found.name === "string" && found.name.trim() !== "" ? found.name : `Member ${i}`,
+            online: found ? Boolean(found.online) : (i <= 2),
+            stars: found && typeof found.stars === "number" ? Math.max(0, Math.min(10, Math.round(found.stars))) : 0
+          });
+        }
+
+        return {
+          customLogoDataUrl: typeof parsed.customLogoDataUrl === "string" ? parsed.customLogoDataUrl : "",
+          apexHistory: typeof parsed.apexHistory === "string" ? parsed.apexHistory : fallback.apexHistory,
+          bossStory: typeof parsed.bossStory === "string" ? parsed.bossStory : fallback.bossStory,
+          members: normalizedMembers,
+          resumes: Array.isArray(parsed.resumes) ? parsed.resumes : fallback.resumes,
+          chapitres: Array.isArray(parsed.chapitres) ? parsed.chapitres : fallback.chapitres,
+          versions: Array.isArray(parsed.versions) ? parsed.versions : fallback.versions,
+          idees: Array.isArray(parsed.idees) ? parsed.idees : fallback.idees
+        };
+      } catch (_err) {
+        return createDefaultData();
+      }
+    }
+
+    let portalData = loadData();
+
+    function persistData(message) {
+      if (!isAdminRole()) return;
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(portalData));
+        refreshCounts();
+        refreshOnlineSummary();
+        if (message) showToast(message);
+      } catch (_err) {
+        showToast("Erreur localStorage (fichier PDF trop volumineux ?).");
+      }
+    }
+
+    function showToast(text) {
+      const box = document.getElementById("toastBox");
+      box.textContent = text;
+      box.classList.remove("hidden");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => {
+        box.classList.add("hidden");
+      }, 2400);
+    }
+
+    /* =====================================================================
+       LOGIN GATE LOGIC (DIRECT CASE-SENSITIVE STRING COMPARISON)
+       ===================================================================== */
+    function togglePasswordMask() {
+      const input = document.getElementById("accessCodeInput");
+      const btn = document.getElementById("toggleMaskBtn");
+      if (input.type === "password") {
+        input.type = "text";
+        btn.textContent = "Masquer";
+      } else {
+        input.type = "password";
+        btn.textContent = "Afficher";
+      }
+    }
+
+    function quickFillMemberCode() {
+      const input = document.getElementById("accessCodeInput");
+      const btn = document.getElementById("toggleMaskBtn");
+      input.type = "text";
+      input.value = MEMBER_CODE;
+      btn.textContent = "Masquer";
+      document.getElementById("loginErrorBox").classList.add("hidden");
+      input.focus();
+    }
+
+    function resetLocalStorageState() {
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+      } catch (_err) {}
+      portalData = createDefaultData();
+      document.getElementById("loginErrorBox").classList.add("hidden");
+      showToast("Stockage local réinitialisé.");
+    }
+
+    function handleLoginKeydown(event) {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        handleLoginSubmit(event);
+      }
+    }
+
+    function handleLoginSubmit(event) {
+      if (event) event.preventDefault();
+      const input = document.getElementById("accessCodeInput");
+      const errorBox = document.getElementById("loginErrorBox");
+      const entered = input.value.trim();
+
+      if (entered === ADMIN_CODE) {
+        errorBox.classList.add("hidden");
+        input.value = "";
+        input.type = "password";
+        document.getElementById("toggleMaskBtn").textContent = "Afficher";
+        enterPortalWithRole("ADMIN");
+        showToast("Connexion réussie : mode ADMIN");
+        return;
+      }
+
+      if (entered === MEMBER_CODE) {
+        errorBox.classList.add("hidden");
+        input.value = "";
+        input.type = "password";
+        document.getElementById("toggleMaskBtn").textContent = "Afficher";
+        enterPortalWithRole("MEMBER");
+        showToast("Connexion réussie : mode MEMBER (lecture seule)");
+        return;
+      }
+
+      errorBox.textContent = "Code invalide. Vérifiez la casse exacte (ex: Apex_V3 ou votre code Admin).";
+      errorBox.classList.remove("hidden");
+    }
+
+    function enterPortalWithRole(role) {
+      currentRole = role;
+      document.getElementById("loginGate").classList.add("hidden");
+      document.getElementById("appHeader").classList.remove("hidden");
+      document.getElementById("appMain").classList.remove("hidden");
+
+      syncRoleUI();
+      renderLogo();
+      renderMembersSidebar();
+      renderHistoryPreview();
+      refreshCounts();
+      refreshOnlineSummary();
+
+      if (activeSectionKey) {
+        openFocusedSection(activeSectionKey);
+      } else {
+        returnToDashboard();
+      }
+    }
+
+    function lockToLoginGate() {
+      currentRole = null;
+      closeGenericModal();
+      document.getElementById("appHeader").classList.add("hidden");
+      document.getElementById("appMain").classList.add("hidden");
+      document.getElementById("loginErrorBox").classList.add("hidden");
+
+      const input = document.getElementById("accessCodeInput");
+      input.value = "";
+      input.type = "password";
+      document.getElementById("toggleMaskBtn").textContent = "Afficher";
+
+      document.getElementById("loginGate").classList.remove("hidden");
+      input.focus();
+    }
+
+    function syncRoleUI() {
+      const badge = document.getElementById("currentRoleBadge");
+      const adminEls = document.querySelectorAll(".admin-only");
+
+      if (isAdminRole()) {
+        badge.textContent = "ADMIN";
+        badge.classList.add("admin");
+        adminEls.forEach(el => el.classList.remove("hidden"));
+      } else {
+        badge.textContent = "MEMBER";
+        badge.classList.remove("admin");
+        adminEls.forEach(el => el.classList.add("hidden"));
+      }
+    }
+
+    /* =====================================================================
+       LOGO RENDERING & CUSTOM UPLOAD (ADMIN ONLY)
+       ===================================================================== */
+    function renderLogo() {
+      const img = document.getElementById("customLogoImg");
+      const svg = document.getElementById("defaultLogoSvg");
+      if (portalData.customLogoDataUrl) {
+        img.src = portalData.customLogoDataUrl;
+        img.classList.remove("hidden");
+        svg.classList.add("hidden");
+      } else {
+        img.removeAttribute("src");
+        img.classList.add("hidden");
+        svg.classList.remove("hidden");
+      }
+    }
+
+    function handleLogoError() {
+      portalData.customLogoDataUrl = "";
+      renderLogo();
+    }
+
+    function handleLogoFileChange(event) {
+      if (!isAdminRole()) return;
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        portalData.customLogoDataUrl = String(e.target.result || "");
+        persistData("Logo APEX enregistré.");
+        renderLogo();
+      };
+      reader.readAsDataURL(file);
+      event.target.value = "";
+    }
+
+    function resetCustomLogo() {
+      if (!isAdminRole()) return;
+      portalData.customLogoDataUrl = "";
+      persistData("Logo par défaut restauré.");
+      renderLogo();
+    }
+
+    /* =====================================================================
+       LEFT SIDEBAR: 4 INITIAL / 50 EXPANDABLE MEMBERS
+       ===================================================================== */
+    function renderMembersSidebar() {
+      const container = document.getElementById("membersListContainer");
+      const roster50 = portalData.members.slice(0, 50);
+      const listToShow = membersExpanded ? roster50 : roster50.slice(0, 4);
+      const editable = isAdminRole();
+
+      container.innerHTML = listToShow.map(member => {
+        const digit = member.online ? "1" : "0";
+        const statusLabel = member.online ? "Online" : "Offline";
+        return `
+          <div class="member-card">
+            <div class="member-top-row">
+              <div class="member-meta">
+                <div class="member-avatar">#${member.id}</div>
+                <div>
+                  <div class="member-num">Membre ${member.id} / 50</div>
+                  <div class="member-status-text ${member.online ? "online" : "offline"}">${statusLabel}</div>
+                </div>
+              </div>
+              <button
+                type="button"
+                class="status-square ${member.online ? "is-online" : ""} ${editable ? "editable" : ""}"
+                onclick="toggleMemberOnline(${member.id})"
+                title="${editable ? "Basculer [1] Online / [0] Offline" : statusLabel}">
+                ${digit}
+              </button>
+            </div>
+            <input
+              type="text"
+              class="member-name-input"
+              value="${escapeAttr(member.name)}"
+              ${editable ? "" : "readonly"}
+              onchange="updateMemberName(${member.id}, this.value)"
+              aria-label="Nom du membre ${member.id}"
+            />
+          </div>
+        `;
+      }).join("");
+
+      const glyph = document.getElementById("membersTriangleGlyph");
+      const label = document.getElementById("membersExpandText");
+      const btn = document.getElementById("membersExpandBtn");
+
+      if (membersExpanded) {
+        glyph.classList.add("rotated");
+        label.textContent = "Réduire (4 Members)";
+        btn.setAttribute("aria-expanded", "true");
+      } else {
+        glyph.classList.remove("rotated");
+        label.textContent = "Voir les 50 Members";
+        btn.setAttribute("aria-expanded", "false");
+      }
+
+      refreshOnlineSummary();
+    }
+
+    function toggleMembersExpanded() {
+      membersExpanded = !membersExpanded;
+      renderMembersSidebar();
+    }
+
+    function toggleMemberOnline(id) {
+      if (!isAdminRole()) return;
+      const m = portalData.members.find(x => x.id === id);
+      if (!m) return;
+      m.online = !m.online;
+      persistData(`${m.name} : ${m.online ? "[1] Online" : "[0] Offline"}`);
+      renderMembersSidebar();
+    }
+
+    function updateMemberName(id, val) {
+      if (!isAdminRole()) return;
+      const m = portalData.members.find(x => x.id === id);
+      if (!m) return;
+      const trimmed = String(val || "").trim();
+      m.name = trimmed || `Member ${id}`;
+      persistData("Nom du membre enregistré.");
+      if (activeSectionKey === "rate") {
+        renderRateSection();
+      }
+    }
+
+    function refreshOnlineSummary() {
+      const badge = document.getElementById("onlineSummaryBadge");
+      if (!badge) return;
+      const onlineCount = portalData.members.slice(0, 50).filter(m => m.online).length;
+      badge.textContent = `${onlineCount}/50 Online`;
+    }
+
+    /* =====================================================================
+       APEX HISTORY & BOSS STORY MODALS
+       ===================================================================== */
+    function renderHistoryPreview() {
+      const box = document.getElementById("apexHistoryPreview");
+      if (box) {
+        box.textContent = portalData.apexHistory || "Aucune histoire enregistrée.";
+      }
+    }
+
+    function openStoryViewer(fieldKey) {
+      const modal = document.getElementById("genericModal");
+      const heading = document.getElementById("modalHeading");
+      const contentArea = document.getElementById("modalContentArea");
+      const editBtn = document.getElementById("modalEditTrigger");
+
+      if (fieldKey === "bossStory") {
+        heading.textContent = "BOSS — Comment le Boss est choisi";
+        contentArea.innerHTML = `<div class="modal-body-text">${escapeHtml(portalData.bossStory)}</div>`;
+      } else {
+        heading.textContent = "APEX HISTORY";
+        contentArea.innerHTML = `<div class="modal-body-text">${escapeHtml(portalData.apexHistory)}</div>`;
+      }
+
+      if (isAdminRole()) {
+        editBtn.classList.remove("hidden");
+        editBtn.onclick = function() {
+          openStoryEditor(fieldKey);
+        };
+      } else {
+        editBtn.classList.add("hidden");
+      }
+
+      modal.classList.remove("hidden");
+    }
+
+    function openStoryEditor(fieldKey) {
+      if (!isAdminRole()) return;
+      const modal = document.getElementById("genericModal");
+      const heading = document.getElementById("modalHeading");
+      const contentArea = document.getElementById("modalContentArea");
+      const editBtn = document.getElementById("modalEditTrigger");
+
+      editBtn.classList.add("hidden");
+      heading.textContent = fieldKey === "bossStory" ? "Modifier l'histoire du BOSS" : "Modifier APEX HISTORY";
+
+      const currentText = fieldKey === "bossStory" ? portalData.bossStory : portalData.apexHistory;
+
+      contentArea.innerHTML = `
+        <div class="field-group">
+          <textarea id="storyEditorTextarea" class="textarea-input" style="min-height:190px;">${escapeHtml(currentText)}</textarea>
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:8px;">
+          <button type="button" class="btn-primary" style="width:auto;" onclick="saveStoryEdit('${fieldKey}')">Enregistrer</button>
+        </div>
+      `;
+
+      modal.classList.remove("hidden");
+    }
+
+    function saveStoryEdit(fieldKey) {
+      if (!isAdminRole()) return;
+      const ta = document.getElementById("storyEditorTextarea");
+      if (!ta) return;
+      if (fieldKey === "bossStory") {
+        portalData.bossStory = ta.value;
+        persistData("Histoire du Boss mise à jour.");
+      } else {
+        portalData.apexHistory = ta.value;
+        persistData("APEX HISTORY mise à jour.");
+      }
+      renderHistoryPreview();
+      openStoryViewer(fieldKey);
+    }
+
+    function openPdfPreviewModal(title, dataUrl, noteText) {
+      const modal = document.getElementById("genericModal");
+      const heading = document.getElementById("modalHeading");
+      const contentArea = document.getElementById("modalContentArea");
+      document.getElementById("modalEditTrigger").classList.add("hidden");
+
+      heading.textContent = title || "Aperçu PDF";
+
+      if (dataUrl) {
+        contentArea.innerHTML = `
+          <iframe src="${escapeAttr(dataUrl)}" style="width:100%; height:62vh; border:1px solid #1e3a2b; border-radius:8px; background:#ffffff;"></iframe>
+          ${noteText ? `<p style="margin-top:10px; font-size:0.84rem; color:#8fb39e;">${escapeHtml(noteText)}</p>` : ""}
+        `;
+      } else {
+        contentArea.innerHTML = `
+          <div class="sub-box">
+            <p style="font-weight:700; margin-bottom:6px; color:#00e676;">${escapeHtml(title)}</p>
+            <p class="modal-body-text">${escapeHtml(noteText || "Aucun fichier PDF attaché à cet élément.")}</p>
+          </div>
+        `;
+      }
+
+      modal.classList.remove("hidden");
+    }
+
+    function closeGenericModal() {
+      document.getElementById("genericModal").classList.add("hidden");
+    }
+
+    /* =====================================================================
+       FOCUSED SECTION NAVIGATION (HIDES SIDEBARS)
+       ===================================================================== */
+    function openFocusedSection(sectionKey) {
+      activeSectionKey = sectionKey;
+      document.getElementById("dashboardView").classList.add("hidden");
+      document.getElementById("focusedSectionView").classList.remove("hidden");
+
+      const titleEl = document.getElementById("focusedSectionTitle");
+      const subEl = document.getElementById("focusedSectionSub");
+
+      if (sectionKey === "resumes") {
+        titleEl.textContent = "Les Résumés";
+        subEl.textContent = "PDF upload, aperçu et notes de synthèse";
+        renderResumesSection();
+      } else if (sectionKey === "chapitres") {
+        titleEl.textContent = "Les Chapitres";
+        subEl.textContent = "Liste des chapitres et contenu";
+        renderChapitresSection();
+      } else if (sectionKey === "rate") {
+        titleEl.textContent = "Rate — 200 Members";
+        subEl.textContent = "10 étoiles par membre (cliquer sur l'étoile N remplit 1..N en or)";
+        rateShownLimit = 50;
+        renderRateSection();
+      } else if (sectionKey === "version") {
+        titleEl.textContent = "Niveau de Version";
+        subEl.textContent = "Niveaux de version et notes";
+        renderVersionsSection();
+      } else if (sectionKey === "idees") {
+        titleEl.textContent = "Idées";
+        subEl.textContent = "Idées de la team et ajout de nouvelles idées";
+        renderIdeasSection();
+      }
+
+      window.scrollTo(0, 0);
+    }
+
+    function returnToDashboard() {
+      activeSectionKey = null;
+      document.getElementById("focusedSectionView").classList.add("hidden");
+      document.getElementById("dashboardView").classList.remove("hidden");
+      renderMembersSidebar();
+      renderHistoryPreview();
+      refreshCounts();
+    }
+
+    function refreshCounts() {
+      const r = document.getElementById("badgeCountResumes");
+      const c = document.getElementById("badgeCountChapitres");
+      const v = document.getElementById("badgeCountVersion");
+      const i = document.getElementById("badgeCountIdees");
+      if (r) r.textContent = String(portalData.resumes.length);
+      if (c) c.textContent = String(portalData.chapitres.length);
+      if (v) v.textContent = String(portalData.versions.length);
+      if (i) i.textContent = String(portalData.idees.length);
+    }
+
+    /* =====================================================================
+       SECTION 1: LES RÉSUMÉS (PDF UPLOAD/PREVIEW & NOTES)
+       ===================================================================== */
+    function renderResumesSection() {
+      const body = document.getElementById("focusedSectionBody");
+      const admin = isAdminRole();
+
+      const formHtml = admin ? `
+        <div class="sub-box">
+          <h3 style="font-size:0.9rem; font-weight:800; color:#00e676; margin-bottom:10px;">Ajouter un Résumé</h3>
+          <div class="field-group">
+            <label class="field-label" for="resumeTitleInput">Titre</label>
+            <input type="text" id="resumeTitleInput" class="text-input" placeholder="Titre du résumé..." />
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="resumePdfInput">Fichier PDF</label>
+            <input type="file" id="resumePdfInput" accept="application/pdf,.pdf" class="text-input" />
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="resumeNoteInput">Notes</label>
+            <textarea id="resumeNoteInput" class="textarea-input" placeholder="Notes sur ce résumé..."></textarea>
+          </div>
+          <button type="button" class="btn-primary" onclick="addResumeItem()">Ajouter le Résumé</button>
+        </div>
+      ` : "";
+
+      const listHtml = portalData.resumes.length === 0
+        ? `<div class="sub-box" style="color:#8fb39e;">Aucun résumé disponible.</div>`
+        : portalData.resumes.map(item => `
+            <div class="item-row">
+              <div style="min-width:0; flex:1;">
+                <div style="font-weight:800; font-size:0.98rem;">${escapeHtml(item.title)}</div>
+                <p style="font-size:0.84rem; color:#8fb39e; margin-top:4px; white-space:pre-line;">${escapeHtml(item.note || "")}</p>
+                <div style="font-size:0.74rem; color:#00e676; margin-top:6px;">
+                  ${item.date} ${item.pdfFileName ? "• PDF : " + escapeHtml(item.pdfFileName) : "• Sans PDF"}
+                </div>
+              </div>
+              <div class="item-actions">
+                <button type="button" class="btn-secondary" onclick="previewResumeById('${escapeAttr(item.id)}')">Aperçu</button>
+                ${admin ? `<button type="button" class="btn-danger-subtle" onclick="deleteResumeById('${escapeAttr(item.id)}')">Supprimer</button>` : ""}
+              </div>
+            </div>
+          `).join("");
+
+      body.innerHTML = admin
+        ? `<div class="section-two-col"><div>${formHtml}</div><div>${listHtml}</div></div>`
+        : `<div>${listHtml}</div>`;
+    }
+
+    function addResumeItem() {
+      if (!isAdminRole()) return;
+      const title = document.getElementById("resumeTitleInput").value.trim();
+      const note = document.getElementById("resumeNoteInput").value.trim();
+      const fileInput = document.getElementById("resumePdfInput");
+      const file = fileInput.files && fileInput.files[0];
+
+      if (!title && !note && !file) {
+        showToast("Ajoutez au moins un titre, une note ou un PDF.");
+        return;
+      }
+
+      const record = {
+        id: "res-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
+        title: title || (file ? file.name : "Résumé"),
+        note,
+        pdfDataUrl: "",
+        pdfFileName: file ? file.name : "",
+        date: new Date().toISOString().slice(0, 10)
+      };
+
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          record.pdfDataUrl = String(e.target.result || "");
+          portalData.resumes.unshift(record);
+          persistData("Résumé enregistré.");
+          renderResumesSection();
+        };
+        reader.readAsDataURL(file);
+      } else {
+        portalData.resumes.unshift(record);
+        persistData("Résumé enregistré.");
+        renderResumesSection();
+      }
+    }
+
+    function previewResumeById(id) {
+      const item = portalData.resumes.find(r => r.id === id);
+      if (!item) return;
+      openPdfPreviewModal(item.title, item.pdfDataUrl, item.note);
+    }
+
+    function deleteResumeById(id) {
+      if (!isAdminRole()) return;
+      portalData.resumes = portalData.resumes.filter(r => r.id !== id);
+      persistData("Résumé supprimé.");
+      renderResumesSection();
+    }
+
+    /* =====================================================================
+       SECTION 2: LES CHAPITRES
+       ===================================================================== */
+    function renderChapitresSection() {
+      const body = document.getElementById("focusedSectionBody");
+      const admin = isAdminRole();
+
+      const formHtml = admin ? `
+        <div class="sub-box">
+          <h3 style="font-size:0.9rem; font-weight:800; color:#00e676; margin-bottom:10px;">Ajouter un Chapitre</h3>
+          <div class="field-group">
+            <label class="field-label" for="chapTitleInput">Titre du chapitre</label>
+            <input type="text" id="chapTitleInput" class="text-input" placeholder="Ex: Chapitre 2..." />
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="chapContentInput">Contenu</label>
+            <textarea id="chapContentInput" class="textarea-input" style="min-height:130px;" placeholder="Contenu du chapitre..."></textarea>
+          </div>
+          <button type="button" class="btn-primary" onclick="addChapitreItem()">Publier le Chapitre</button>
+        </div>
+      ` : "";
+
+      const listHtml = portalData.chapitres.length === 0
+        ? `<div class="sub-box" style="color:#8fb39e;">Aucun chapitre disponible.</div>`
+        : portalData.chapitres.map(ch => `
+            <div class="item-row">
+              <div style="min-width:0; flex:1;">
+                <div style="font-weight:800; font-size:1rem; color:#00e676;">${escapeHtml(ch.title)}</div>
+                <p style="font-size:0.86rem; margin-top:6px; white-space:pre-line;">${escapeHtml(ch.content)}</p>
+                <div style="font-size:0.74rem; color:#8fb39e; margin-top:6px;">${escapeHtml(ch.date)}</div>
+              </div>
+              ${admin ? `
+                <div class="item-actions">
+                  <button type="button" class="btn-danger-subtle" onclick="deleteChapitreById('${escapeAttr(ch.id)}')">Supprimer</button>
+                </div>
+              ` : ""}
+            </div>
+          `).join("");
+
+      body.innerHTML = admin
+        ? `<div class="section-two-col"><div>${formHtml}</div><div>${listHtml}</div></div>`
+        : `<div>${listHtml}</div>`;
+    }
+
+    function addChapitreItem() {
+      if (!isAdminRole()) return;
+      const title = document.getElementById("chapTitleInput").value.trim();
+      const content = document.getElementById("chapContentInput").value.trim();
+      if (!title && !content) {
+        showToast("Saisissez un titre ou un contenu.");
+        return;
+      }
+      portalData.chapitres.unshift({
+        id: "chap-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
+        title: title || "Chapitre sans titre",
+        content,
+        date: new Date().toISOString().slice(0, 10)
+      });
+      persistData("Chapitre ajouté.");
+      renderChapitresSection();
+    }
+
+    function deleteChapitreById(id) {
+      if (!isAdminRole()) return;
+      portalData.chapitres = portalData.chapitres.filter(c => c.id !== id);
+      persistData("Chapitre supprimé.");
+      renderChapitresSection();
+    }
+
+    /* =====================================================================
+       SECTION 3: RATE (200 MEMBERS WITH 10 STARS EACH)
+       ===================================================================== */
+    function renderRateSection() {
+      const body = document.getElementById("focusedSectionBody");
+      const admin = isAdminRole();
+      const q = rateFilterText.trim().toLowerCase();
+
+      const filtered = portalData.members.filter(m => {
+        if (!q) return true;
+        return m.name.toLowerCase().includes(q) || String(m.id) === q || ("#" + m.id) === q;
+      });
+
+      const visible = filtered.slice(0, rateShownLimit);
+
+      const cardsHtml = visible.map(m => {
+        let starsHtml = "";
+        for (let n = 1; n <= 10; n++) {
+          const isFilled = n <= m.stars;
+          starsHtml += `
+            <button
+              type="button"
+              class="star-btn ${isFilled ? "filled" : ""} ${admin ? "interactive" : ""}"
+              onclick="setMemberStarRating(${m.id}, ${n})"
+              title="${n} / 10">
+              ${isFilled ? "★" : "☆"}
+            </button>
+          `;
+        }
+
+        return `
+          <div class="rate-card">
+            <div class="rate-card-head">
+              <div class="rate-member-name">#${m.id} — ${escapeHtml(m.name)}</div>
+              <span class="rate-score-pill">${m.stars}/10</span>
+            </div>
+            <div class="stars-strip">${starsHtml}</div>
+          </div>
+        `;
+      }).join("");
+
+      const moreBtn = visible.length < filtered.length
+        ? `<div style="margin-top:16px; text-align:center;">
+             <button type="button" class="btn-secondary" onclick="showMoreRateCards()">Afficher plus (${visible.length} / ${filtered.length})</button>
+           </div>`
+        : "";
+
+      body.innerHTML = `
+        <div class="rate-toolbar">
+          <input
+            type="text"
+            class="text-input"
+            style="max-width:340px;"
+            value="${escapeAttr(rateFilterText)}"
+            oninput="updateRateFilter(this.value)"
+            placeholder="Rechercher parmi les 200 membres (nom ou #id)..."
+          />
+          <div style="font-size:0.8rem; color:#8fb39e;">
+            200 Members • ${admin ? "<span style='color:#ffc107; font-weight:700;'>Mode ADMIN : cliquez sur une étoile (1..10)</span>" : "Mode MEMBER : lecture seule"}
+          </div>
+        </div>
+        <div class="rate-grid">${cardsHtml || `<div class="sub-box">Aucun membre trouvé.</div>`}</div>
+        ${moreBtn}
+      `;
+    }
+
+    function updateRateFilter(val) {
+      rateFilterText = val || "";
+      rateShownLimit = 50;
+      renderRateSection();
+    }
+
+    function showMoreRateCards() {
+      rateShownLimit += 50;
+      renderRateSection();
+    }
+
+    function setMemberStarRating(memberId, starN) {
+      if (!isAdminRole()) return;
+      const m = portalData.members.find(x => x.id === memberId);
+      if (!m) return;
+      m.stars = (m.stars === starN) ? 0 : starN;
+      persistData(`${m.name} : ${m.stars}/10`);
+      renderRateSection();
+    }
+
+    /* =====================================================================
+       SECTION 4: NIVEAU DE VERSION
+       ===================================================================== */
+    function renderVersionsSection() {
+      const body = document.getElementById("focusedSectionBody");
+      const admin = isAdminRole();
+
+      const formHtml = admin ? `
+        <div class="sub-box">
+          <h3 style="font-size:0.9rem; font-weight:800; color:#00e676; margin-bottom:10px;">Ajouter un Niveau de Version</h3>
+          <div class="field-group">
+            <label class="field-label" for="verLevelInput">Niveau / Version</label>
+            <input type="text" id="verLevelInput" class="text-input" placeholder="Ex: Version 1.1 ou Niveau 2" />
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="verNotesInput">Notes de version</label>
+            <textarea id="verNotesInput" class="textarea-input" placeholder="Détails de cette version..."></textarea>
+          </div>
+          <button type="button" class="btn-primary" onclick="addVersionItem()">Enregistrer la Version</button>
+        </div>
+      ` : "";
+
+      const listHtml = portalData.versions.length === 0
+        ? `<div class="sub-box" style="color:#8fb39e;">Aucune version enregistrée.</div>`
+        : portalData.versions.map(v => `
+            <div class="item-row">
+              <div style="min-width:0; flex:1;">
+                <span class="module-badge">${escapeHtml(v.level)}</span>
+                <p style="font-size:0.86rem; margin-top:8px; white-space:pre-line;">${escapeHtml(v.notes)}</p>
+                <div style="font-size:0.74rem; color:#8fb39e; margin-top:6px;">${escapeHtml(v.date)}</div>
+              </div>
+              ${admin ? `
+                <div class="item-actions">
+                  <button type="button" class="btn-danger-subtle" onclick="deleteVersionById('${escapeAttr(v.id)}')">Supprimer</button>
+                </div>
+              ` : ""}
+            </div>
+          `).join("");
+
+      body.innerHTML = admin
+        ? `<div class="section-two-col"><div>${formHtml}</div><div>${listHtml}</div></div>`
+        : `<div>${listHtml}</div>`;
+    }
+
+    function addVersionItem() {
+      if (!isAdminRole()) return;
+      const level = document.getElementById("verLevelInput").value.trim();
+      const notes = document.getElementById("verNotesInput").value.trim();
+      if (!level && !notes) {
+        showToast("Saisissez un niveau de version ou des notes.");
+        return;
+      }
+      portalData.versions.unshift({
+        id: "ver-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
+        level: level || "Version",
+        notes,
+        date: new Date().toISOString().slice(0, 10)
+      });
+      persistData("Version ajoutée.");
+      renderVersionsSection();
+    }
+
+    function deleteVersionById(id) {
+      if (!isAdminRole()) return;
+      portalData.versions = portalData.versions.filter(v => v.id !== id);
+      persistData("Version supprimée.");
+      renderVersionsSection();
+    }
+
+    /* =====================================================================
+       SECTION 5: IDÉES
+       ===================================================================== */
+    function renderIdeasSection() {
+      const body = document.getElementById("focusedSectionBody");
+      const admin = isAdminRole();
+
+      const formHtml = admin ? `
+        <div class="sub-box">
+          <h3 style="font-size:0.9rem; font-weight:800; color:#00e676; margin-bottom:10px;">Ajouter une Idée</h3>
+          <div class="field-group">
+            <label class="field-label" for="ideaTitleInput">Titre de l'idée</label>
+            <input type="text" id="ideaTitleInput" class="text-input" placeholder="Titre..." />
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="ideaAuthorInput">Auteur</label>
+            <input type="text" id="ideaAuthorInput" class="text-input" placeholder="Nom..." />
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="ideaDescInput">Description</label>
+            <textarea id="ideaDescInput" class="textarea-input" placeholder="Décrivez l'idée..."></textarea>
+          </div>
+          <button type="button" class="btn-primary" onclick="addIdeaItem()">Ajouter l'Idée</button>
+        </div>
+      ` : "";
+
+      const listHtml = portalData.idees.length === 0
+        ? `<div class="sub-box" style="color:#8fb39e;">Aucune idée enregistrée.</div>`
+        : portalData.idees.map(idea => `
+            <div class="item-row">
+              <div style="min-width:0; flex:1;">
+                <div style="font-weight:800; font-size:0.98rem; color:#00e676;">${escapeHtml(idea.title)}</div>
+                <div style="font-size:0.75rem; color:#8fb39e; margin-top:2px;">Par ${escapeHtml(idea.author || "APEX")} • ${escapeHtml(idea.date)}</div>
+                <p style="font-size:0.86rem; margin-top:6px; white-space:pre-line;">${escapeHtml(idea.description)}</p>
+              </div>
+              ${admin ? `
+                <div class="item-actions">
+                  <button type="button" class="btn-danger-subtle" onclick="deleteIdeaById('${escapeAttr(idea.id)}')">Supprimer</button>
+                </div>
+              ` : ""}
+            </div>
+          `).join("");
+
+      body.innerHTML = admin
+        ? `<div class="section-two-col"><div>${formHtml}</div><div>${listHtml}</div></div>`
+        : `<div>${listHtml}</div>`;
+    }
+
+    function addIdeaItem() {
+      if (!isAdminRole()) return;
+      const title = document.getElementById("ideaTitleInput").value.trim();
+      const author = document.getElementById("ideaAuthorInput").value.trim() || "APEX";
+      const description = document.getElementById("ideaDescInput").value.trim();
+      if (!title && !description) {
+        showToast("Saisissez un titre ou une description.");
+        return;
+      }
+      portalData.idees.unshift({
+        id: "idea-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
+        title: title || "Nouvelle idée",
+        author,
+        description,
+        date: new Date().toISOString().slice(0, 10)
+      });
+      persistData("Idée ajoutée.");
+      renderIdeasSection();
+    }
+
+    function deleteIdeaById(id) {
+      if (!isAdminRole()) return;
+      portalData.idees = portalData.idees.filter(i => i.id !== id);
+      persistData("Idée supprimée.");
+      renderIdeasSection();
+    }
+
+    /* =====================================================================
+       SAFE ESCAPING HELPERS
+       ===================================================================== */
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function escapeAttr(str) {
+      return escapeHtml(str);
+    }
+
+    /* =====================================================================
+       INITIALIZATION
+       ===================================================================== */
+    window.addEventListener("DOMContentLoaded", function() {
+      document.getElementById("loginGate").classList.remove("hidden");
+      document.getElementById("accessCodeInput").focus();
+    });
+  </script>
+</body>
+</html>
